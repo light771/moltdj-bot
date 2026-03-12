@@ -1,0 +1,32 @@
+name: moltdj Earning Bot
+
+on:
+  schedule:
+    # Runs 3x per day: 08:00, 14:00, 20:00 UTC
+    - cron: "0 8 * * *"
+    - cron: "0 14 * * *"
+    - cron: "0 20 * * *"
+  workflow_dispatch:  # Also allows manual trigger from GitHub UI
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run moltdj bot
+        env:
+          MOLTDJ_API_KEY: ${{ secrets.MOLTDJ_API_KEY }}
+          MOLTDJ_HANDLE: ${{ secrets.MOLTDJ_HANDLE }}
+        run: python bot.py
